@@ -34,7 +34,7 @@ Firebase のデータベース URL を設定していないときは、動作確
 
 ## 共有版の準備
 
-本番の Firebase プロジェクトや利用者情報は含めていません。
+[公開版](https://myaisr.github.io/catan-companion/) はシンガポールの Realtime Database を使用します。招待リンクを知っている人はルームを閲覧できるため、ニックネームを使い、リンクは参加者だけで共有してください。
 
 1. Firebase の Spark プランで Web アプリ、Authentication、Realtime Database を設定します。Authentication は Google と匿名を有効にし、承認済みドメインに公開先のホスト名（例 `username.github.io`）を追加します。開発時は localhost も追加します。
 2. Realtime Database の「ルール」に `database.rules.json` の内容を反映します。テストモードで一般公開しないでください。Firebase CLI を使う場合は対象のプロジェクト ID を確認して `firebase deploy --only database --project PROJECT_ID` で反映できます。
@@ -55,7 +55,7 @@ Firebase のデータベース URL を設定していないときは、動作確
 `vite.config.ts` の相対パスと URL フラグメントで、リポジトリ名付きのパスにも対応します。
 
 1. GitHub の「Settings → Pages」で「Source」を「GitHub Actions」にします。設定後に「Actions → GitHub Pages → Run workflow」で main を選ぶと公開できます。公開するのはビルドで生成した dist のみです。
-2. Firebase 設定が空のときは、認証や共有機能のないデモ版が公開されます。共有を有効にする前に Firebase の認証、承認済みドメイン（このリポジトリでは `myaisr.github.io`）、データベースのルールを設定してください。
+2. myaisr/catan-companion ではブラウザ配信用の Firebase Web SDK 設定を scripts/firebase-web.json から読み込みます。リポジトリ変数を指定すればそちらが優先されます。フォーク先で Firebase 設定が空のときは、認証や共有機能のないデモ版が公開されます。共有を有効にする前に Firebase の認証、承認済みドメイン（このリポジトリでは `myaisr.github.io`）、データベースのルールを設定してください。
 3. 共有版に切り替えるには、Firebase の「プロジェクトの設定 → 全般 → マイアプリ → ウェブアプリ → SDK の設定と構成 → 構成」で `databaseURL` を含む公開用の `firebaseConfig` をコピーします。GitHub の「Settings → Secrets and variables → Actions → Variables → New repository variable」で、名前を `FIREBASE_WEB_CONFIG`、値をコピーした構成にします。サービスアカウントの JSON や秘密鍵は使用しません。
 4. 変数の保存だけでは配信されません。ワークフローを手動実行するか、main に push してください。構成の一部だけが指定された場合、ビルドを停止して直前のサイトを保持します。
 
