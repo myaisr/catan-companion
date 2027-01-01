@@ -872,7 +872,7 @@ input[type='checkbox'] {
     gap: 0;
   }
   nav button {
-    width: 33.333%;
+    flex: 1;
     height: 64px;
     justify-content: center;
     flex-direction: column;
@@ -1181,29 +1181,6 @@ input[type='checkbox'] {
 .mission b {
   color: var(--green);
 }
-.track-table {
-  margin-top: 16px;
-  font-size: 14px;
-}
-.track-table caption {
-  text-align: left;
-  font-size: 13px;
-  color: var(--muted);
-  margin-bottom: 8px;
-}
-.track-table tr {
-  height: 35px;
-  border-bottom: 1px solid var(--line);
-}
-.track-table thead {
-  background: #eef5ef;
-  color: var(--green);
-}
-.track-table th:first-child {
-  width: 32%;
-  text-align: left;
-  padding-left: 6px;
-}
 .guide p + p {
   margin-top: 6px;
 }
@@ -1225,10 +1202,101 @@ input[type='checkbox'] {
     width: 16px;
     height: 16px;
   }
-  .track-table {
-    font-size: 12px;
-  }
   .picker .grid-cols-6 button {
     font-size: 10px;
   }
+}
+
+.guide details {
+  margin-top: 12px;
+  border-top: 1px solid #dadfd7;
+}
+.guide summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 700;
+  padding: 12px 0;
+}
+
+.pirate-guide {
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.guide-goal {
+  margin: 16px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--green);
+}
+.pirate-guide details {
+  margin-top: 0;
+  scroll-margin-top: 16px;
+}
+.pirate-guide details[open] {
+  padding-bottom: 16px;
+}
+.pirate-guide summary {
+  font-size: 15px;
+}
+.pirate-guide h3 {
+  font-size: 14px;
+  margin-top: 14px;
+}
+.pirate-guide h3:first-child {
+  margin-top: 0;
+}
+.pirate-guide ol,
+.pirate-guide ul {
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.pirate-guide ul {
+  list-style: disc;
+}
+.pirate-guide li::marker {
+  color: var(--green);
+  font-weight: 700;
+}
+.pirate-guide p + ol,
+.pirate-guide ol + p {
+  margin-top: 10px;
+}
+.pirate-guide li + li {
+  margin-top: 10px;
+}
+.guide-link {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pirate-guide table {
+  text-align: left;
+  margin: 8px 0 12px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.pirate-guide :is(td, th) {
+  padding: 7px;
+  vertical-align: top;
+  border: 1px solid #dadfd7;
+}
+.pirate-guide th {
+  color: var(--green);
+  background: #eef6f1;
+}
+.pirate-guide th:first-child {
+  width: 28%;
+}
+#guide-boxes th:first-child {
+  width: 6.3em;
+}
+#guide-start th:first-child {
+  width: 40%;
+}
+.pirate-guide[data-expanded='true'] #guide-start tr > :nth-child(3),
+.pirate-guide[data-expanded='false'] #guide-start tr > :nth-child(2) {
+  background: #eef6f1;
+  font-weight: 700;
 }
