@@ -616,7 +616,6 @@ body:has(dialog[open]) {
   padding: 12px 3px;
 }
 .palette {
-  grid-template-columns: repeat(6, 1fr);
   margin-block: 12px;
 }
 .palette button {

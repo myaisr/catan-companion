@@ -9,13 +9,14 @@ export function columns(room: Room): Good[] {
 export const colors = {
   red: ['赤', '#d74d40'],
   blue: ['青', '#387cc3'],
+  white: ['白', '#fafaf7'],
   orange: ['オレンジ', '#ed8929'],
   green: ['緑', '#349165'],
-  white: ['白', '#c4c4bb'],
   brown: ['茶', '#8d5941'],
 } as const
 export type Color = keyof typeof colors
 export const colorKeys = Object.keys(colors) as Color[]
+export const baseColors = colorKeys.slice(0, 4)
 export const editions = { standard: 'スタンダード版', pirates: '探検者と海賊版' }
 export const structures = {
   settlement: { name: '開拓地', points: 1, yield: 1 },
@@ -138,7 +139,7 @@ export function sample(edition: Room['edition'] = 'standard'): Room {
       robber: false,
       fish: 'blue',
       lairs: 'red',
-      spices: 'orange',
+      spices: 'white',
       players: {
         red: {
           ...player(
@@ -157,7 +158,7 @@ export function sample(edition: Room['edition'] = 'standard'): Room {
           ),
           progress: { lairs: 1, fish: 4 },
         },
-        orange: {
+        white: {
           ...player(
             'けんた',
             building('harbor', [6, 'wood'], [5, 'wool']),
@@ -165,7 +166,7 @@ export function sample(edition: Room['edition'] = 'standard'): Room {
           ),
           progress: { fish: 2, spices: 5 },
         },
-        green: {
+        orange: {
           ...player(
             'みさき',
             building('harbor', [8, 'wool'], [11, 'ore']),
@@ -183,7 +184,7 @@ export function sample(edition: Room['edition'] = 'standard'): Room {
     robber: true,
     roll: 8,
     road: 'red',
-    army: 'green',
+    army: 'orange',
     players: {
       red: player(
         'たろう',
@@ -198,13 +199,13 @@ export function sample(edition: Room['edition'] = 'standard'): Room {
         building('city', [4, 'wood'], [9, 'wool'], [12, 'grain']),
         building('settlement', [5, 'brick'], [10, 'ore']),
       ),
-      orange: player(
+      white: player(
         'けんた',
         building('settlement', [6, 'wood'], [5, 'wool'], [9, 'grain']),
         building('city', [10, 'brick'], [2, 'ore']),
         building('settlement', [4, 'grain'], [6, 'brick']),
       ),
-      green: player(
+      orange: player(
         'みさき',
         building('city', [8, 'wool'], [9, 'wood'], [11, 'ore']),
         building('settlement', [3, 'grain'], [5, 'ore']),

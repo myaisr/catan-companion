@@ -1,6 +1,14 @@
 import { test, expect } from 'vitest'
 import { payout, vp, sample, seats, colorKeys, type Room } from './game'
 
+test('両版の基本色は赤・青・白・オレンジで、拡張で緑と茶が加わる', () => {
+  const base = ['red', 'blue', 'white', 'orange']
+  for (const edition of ['standard', 'pirates'] as const) {
+    expect(seats(sample(edition)).map(({ color }) => color)).toEqual(base)
+  }
+  expect(colorKeys).toEqual([...base, 'green', 'brown'])
+})
+
 test('出目別に土地を集計し、合計は全員分の和になる', () => {
   const room = sample()
   const { rows, total } = payout(room, 8)
@@ -24,9 +32,9 @@ test('未選択と7は産出しない', () => {
 test('称号を移動した場合の得点', () => {
   const room = sample()
   expect(vp(room, 'red')).toBe(7)
-  room.road = 'green'
+  room.road = 'orange'
   expect(vp(room, 'red')).toBe(5)
-  expect(vp(room, 'green')).toBe(8)
+  expect(vp(room, 'orange')).toBe(8)
 })
 test('開拓港は1枚・2点。進捗と手入力の得点を二重に数えない', () => {
   const room: Room = {
@@ -50,10 +58,10 @@ test('開拓港は1枚・2点。進捗と手入力の得点を二重に数えな
 })
 test('6人分の空席と隣接する土地のない建物を扱える', () => {
   const room = sample()
-  room.players.white = { name: '白', buildings: { b0: { kind: 'settlement' } } }
+  room.players.green = { name: '緑', buildings: { b0: { kind: 'settlement' } } }
   room.players.brown = { name: '茶' }
   expect(seats(room).map((s) => s.color)).toEqual(colorKeys)
-  expect(vp(room, 'white')).toBe(1)
+  expect(vp(room, 'green')).toBe(1)
   expect(vp(room, 'brown')).toBe(0)
   expect(payout(room, 3).rows).toHaveLength(6)
 })

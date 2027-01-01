@@ -28,6 +28,7 @@ function Scores({ room, edit }: Pick<SummaryProps, 'room' | 'edit'>) {
                   style={{
                     width: Math.min(100, (100 * score) / room.target) + '%',
                     background: colors[color][1],
+                    boxShadow: color === 'white' ? 'inset 0 0 0 1px #727c77' : undefined,
                   }}
                 />
               </span>
