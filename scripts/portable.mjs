@@ -23,6 +23,7 @@ const licenses = await Promise.all(
   [
     'react',
     'react-dom',
+    'markdown-to-jsx',
     'scheduler',
     'lucide-react',
     'qrcode.react',

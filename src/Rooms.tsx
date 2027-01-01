@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import Markdown from 'markdown-to-jsx'
+import { pirateGuide, standardSections } from './rules'
+import { useState, type ReactNode } from 'react'
 import {
   Check,
   Copy,
@@ -13,18 +15,7 @@ import {
   DoorOpen,
 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import {
-  baseColors,
-  colorKeys,
-  colors,
-  editions,
-  seats,
-  missionKeys,
-  missions,
-  missionTracks,
-  type Color,
-  type Room,
-} from './game'
+import { baseColors, colorKeys, colors, editions, seats, type Color, type Room } from './game'
 import { House } from './Tokens'
 import { Counter, Modal, type Change } from './Controls'
 
@@ -444,19 +435,20 @@ export function Home({
 
 export function Guide({ room }: { room?: Room }) {
   const [edition, setEdition] = useState<Room['edition']>('standard')
-  const [expanded, setExpanded] = useState(false)
+  const [showExpansion, setShowExpansion] = useState(false)
+  const expanded = room ? seats(room).length > 4 : showExpansion
   const pirates = (room?.edition ?? edition) === 'pirates'
   const target = room?.target ?? (pirates ? 17 : 10)
   return (
     <section className={room ? 'panel guide' : 'guide'}>
       {room ? (
-        <h2>
+        <h2 className="mb-3">
           <BookOpen />
           {editions[room.edition]}
         </h2>
       ) : (
         <>
-          <div className="options" role="group" aria-label="ゲームの種類">
+          <div className="options mb-2" role="group" aria-label="ゲームの種類">
             {(Object.keys(editions) as Room['edition'][]).map((key) => (
               <button key={key} aria-pressed={edition === key} onClick={() => setEdition(key)}>
                 {editions[key]}
@@ -464,101 +456,80 @@ export function Guide({ room }: { room?: Room }) {
             ))}
           </div>
           <div className="options" role="group" aria-label="人数">
-            <button aria-pressed={!expanded} onClick={() => setExpanded(false)}>
+            <button aria-pressed={!expanded} onClick={() => setShowExpansion(false)}>
               3〜4人
             </button>
-            <button aria-pressed={expanded} onClick={() => setExpanded(true)}>
+            <button aria-pressed={expanded} onClick={() => setShowExpansion(true)}>
               5〜6人
             </button>
           </div>
-          {pirates && <p className="hint">最終シナリオのルールです。</p>}
         </>
       )}
-      <p className="hint my-3">
-        英語版の公式ルール（2025年）を参照しています。お手元の版と異なる場合は、付属の説明書を優先してください。
-      </p>
-      <h3>手番の流れ</h3>
-      <p>
-        出目に応じて全員が産出を処理し、手番の人が交易・建設を行います。
-        {pirates
-          ? '最後に船を移動し、探検やミッションを進めます。'
-          : '発展カードは原則、買った次の手番以降に1手番1枚まで使えます。勝利点カードは例外です。'}
-      </p>
-      {(room ? seats(room).length > 4 : expanded) && (
-        <p className="notice mt-2">
-          5〜6人のペア手番制では、手番の人の左へ3人目が続けて行動します。追加の産出と他プレイヤーとの交易はありません。
-          {pirates && '船の移動は可能です。'}ペアの両方が終わったら、手番を左に移します。
-        </p>
-      )}
-      <h3>資源の産出</h3>
-      <p>
-        出目と同じ数字の土地に接する開拓地1つにつき、対応する資源を1枚受け取ります。
-        {pirates
-          ? '開拓港も1枚です。制圧済みの金鉱は建物1つにつき金貨2枚です。'
-          : '都市は2枚です。盗賊がいる土地は産出しません。'}
-      </p>
-      {pirates && (
-        <p>
-          7以外で資源カードが0枚なら、補償として金貨1枚を受け取ります。金鉱だけが産出した場合も対象です。金貨2枚と好きな資源1枚の交換は、自分の手番に2回までです。
-        </p>
-      )}
-      <h3>7 が出たら</h3>
-      <p>
-        産出はありません。資源カードが8枚以上の人は半分（端数切り捨て）を銀行に戻します。
-        {pirates
-          ? '金貨は枚数に含めません。海賊船を配置・移動し、その海域に船を持つ相手1人から、資源カード1枚をランダムに引きます。相手に資源がなければ金貨1枚を取れます。'
-          : '盗賊を別の土地へ移し、その土地に建物を持つ相手1人から、資源カード1枚をランダムに引きます。'}
-      </p>
       {pirates ? (
-        <>
-          <h3>ミッションの進め方</h3>
-          <p>
-            <b>海賊のアジト</b>
-            　乗組員が計3人になったら、移動終了後に制圧。参加者は金貨2枚と1マス、英雄はさらに1マス進みます。
-          </p>
-          <p>
-            <b>魚・スパイス</b>　評議会に届けた魚やスパイス1個ごとに、対応するマーカーを1マス進めます。
-          </p>
-          <p>各ミッションで最も先にいる人にボーナス1点。同じマスでは先着者が保持します。</p>
-          <table className="track-table">
-            <caption>進んだマスと得点（ボーナスを除く）</caption>
-            <thead>
-              <tr>
-                <th>マス</th>
-                {missionTracks.lairs.map((_, i) => (
-                  <th key={i}>{i}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {missionKeys.map((k) => (
-                <tr key={k}>
-                  <th scope="row">{missions[k]}</th>
-                  {missionTracks.lairs.map((_, i) => (
-                    <td key={i}>{missionTracks[k][i] ?? '–'}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
+        <PirateGuide expanded={expanded} target={target} />
       ) : (
-        <>
-          <h3>称号</h3>
-          <p>
-            最長交易路は連続する街道5本以上、最大騎士力は使った騎士カード3枚以上で各2点。他の人が記録を上回ると称号が移ります。
-          </p>
-          <h3>銀行・港での交換</h3>
-          <p>
-            同じ資源4枚を別の資源1枚に交換できます。自分の建物がある港では、一般港は3枚、専門港は指定資源2枚で交換できます。
-          </p>
-        </>
+        standardSections(expanded, target).map(({ title, paragraphs, collapsible }) => {
+          const body = paragraphs.map((paragraph, i) => (
+            <p key={i}>
+              {paragraph
+                .split(/(\*\*.+?\*\*)/g)
+                .map((part, j) => (j % 2 ? <strong key={j}>{part.slice(2, -2)}</strong> : part))}
+            </p>
+          ))
+          return collapsible ? (
+            <details key={title}>
+              <summary>{title}</summary>
+              {body}
+            </details>
+          ) : (
+            <div key={title}>
+              <h3>{title}</h3>
+              {body}
+            </div>
+          )
+        })
       )}
-      <h3>公開勝利ポイント</h3>
-      <p>
-        開拓地は1点、{pirates ? '開拓港' : '都市'}は2点。自分の手番に{target}点以上で勝利です。
-        {!pirates && '非公開の勝利点カードはアプリの表示には含みません。'}
-      </p>
     </section>
+  )
+}
+
+function GuideLink({ href, children }: { href?: string; children?: ReactNode }) {
+  if (!href?.startsWith('#')) return <a href={href}>{children}</a>
+  return (
+    <button
+      className="guide-link"
+      onClick={() => {
+        const topic = document.getElementById('guide-' + href.slice(1))
+        if (topic instanceof HTMLDetailsElement) {
+          topic.open = true
+          topic.querySelector('summary')?.focus({ preventScroll: true })
+          topic.scrollIntoView({ block: 'start' })
+        }
+      }}
+    >
+      {children}
+    </button>
+  )
+}
+
+function PirateGuide({ expanded, target }: { expanded: boolean; target: number }) {
+  const { victory, sections } = pirateGuide(expanded, target)
+  return (
+    <div className="pirate-guide" data-expanded={expanded}>
+      <p className="guide-goal">
+        <strong>シナリオ5</strong>
+        {victory}
+      </p>
+      {sections.map(({ id, title, text }) => (
+        <details key={id} id={'guide-' + id}>
+          <summary>{title}</summary>
+          <Markdown
+            options={{ forceBlock: true, disableParsingRawHTML: true, overrides: { a: GuideLink } }}
+          >
+            {text}
+          </Markdown>
+        </details>
+      ))}
+    </div>
   )
 }
