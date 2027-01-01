@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
+  baseColors,
   colorKeys,
   colors,
   editions,
@@ -39,7 +40,11 @@ export function Setup({
   const [edition, setEdition] = useState<Room['edition']>('standard')
   const [target, setTarget] = useState(10)
   const [robber, setRobber] = useState(false)
-  const [chosen, setChosen] = useState(colorKeys.slice(0, 4))
+  const [expanded, setExpanded] = useState(false)
+  const [excluded, setExcluded] = useState<Color[]>([])
+  const palette = expanded ? colorKeys : baseColors
+  const chosen = palette.filter((c) => !excluded.includes(c))
+  const minimum = expanded ? 5 : 3
   const [names, setNames] = useState<Partial<Record<Color, string>>>({})
   const [mine, setMine] = useState<Color | ''>('red')
   const isBase = edition === 'standard'
@@ -77,19 +82,35 @@ export function Setup({
           <Counter label="目標ポイント" min={1} value={target} change={setTarget} />
         </>
       )}
+      <label className="badge">
+        <input
+          type="checkbox"
+          checked={expanded}
+          onChange={() => {
+            if (expanded && mine && !baseColors.includes(mine)) setMine('')
+            setExcluded([])
+            setExpanded(!expanded)
+          }}
+        />
+        5〜6人用拡張（緑・茶を追加）
+      </label>
       <h3 className="mt-4">
-        参加する色を選択 <small>（3〜6人）</small>
+        参加する色を選択{' '}
+        <small>
+          （{chosen.length}人 / {minimum}〜{palette.length}人）
+        </small>
       </h3>
-      <div className="palette">
-        {colorKeys.map((c) => (
+      <div className="palette" style={{ gridTemplateColumns: 'repeat(' + palette.length + ', 1fr)' }}>
+        {palette.map((c) => (
           <button
             key={c}
+            aria-label={colors[c][0]}
             aria-pressed={chosen.includes(c)}
             onClick={() => {
               if (chosen.includes(c)) {
-                setChosen(chosen.filter((k) => k !== c))
+                setExcluded([...excluded, c])
                 if (mine === c) setMine('')
-              } else setChosen([...chosen, c])
+              } else setExcluded(excluded.filter((k) => k !== c))
             }}
           >
             <House color={c} />
@@ -97,21 +118,20 @@ export function Setup({
           </button>
         ))}
       </div>
-      {colorKeys
-        .filter((c) => chosen.includes(c))
-        .map((c) => (
-          <label key={c} className="flex items-center gap-3 my-2">
-            <House color={c} />
-            <input
-              type="text"
-              aria-label={colors[c][0] + 'の名前'}
-              placeholder={colors[c][0] + 'プレイヤー'}
-              value={names[c] ?? ''}
-              maxLength={8}
-              onChange={(e) => setNames({ ...names, [c]: e.target.value })}
-            />
-          </label>
-        ))}
+      {chosen.length < minimum && <p className="notice">{minimum}色以上選んでください。</p>}
+      {chosen.map((c) => (
+        <label key={c} className="flex items-center gap-3 my-2">
+          <House color={c} />
+          <input
+            type="text"
+            aria-label={colors[c][0] + 'の名前'}
+            placeholder={colors[c][0] + 'プレイヤー'}
+            value={names[c] ?? ''}
+            maxLength={8}
+            onChange={(e) => setNames({ ...names, [c]: e.target.value })}
+          />
+        </label>
+      ))}
       {!demo && (
         <label className="flex items-center gap-4 mt-4">
           自分の色
@@ -127,7 +147,7 @@ export function Setup({
       )}
       <button
         className="primary sticky bottom-0 mt-4 w-full"
-        disabled={chosen.length < 3}
+        disabled={chosen.length < minimum}
         onClick={() => {
           const players: Room['players'] = {}
           chosen.forEach((c) => {

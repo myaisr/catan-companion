@@ -10,7 +10,11 @@ export function House({ color }: { color: Color }) {
       fill={colors[color][1]}
       strokeLinejoin="round"
     >
-      <path d="M2 14 11 4l10-2 9 10v14l-11 4L2 26Z" stroke="#0003" />
+      <path
+        d="M2 14 11 4l10-2 9 10v14l-11 4L2 26Z"
+        stroke={color === 'white' ? '#727c77' : '#0003'}
+        strokeWidth={color === 'white' ? 1.6 : 1}
+      />
       <path d="M11 4 21 2l9 10-11 3Z" fill="#fff" opacity=".19" />
       <path d="M19 15 30 12v14l-11 4Z" fill="#301009" opacity=".24" />
       <path d="m2 14 9-10 8 11" stroke="#fff" opacity=".44" strokeWidth="1.2" fill="none" />
