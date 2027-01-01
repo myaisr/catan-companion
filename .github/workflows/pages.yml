@@ -13,6 +13,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      publish: ${{ steps.publication.outputs.publish }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,24 +28,32 @@ jobs:
       - run: npm test
       - name: Build
         env:
+          FIREBASE_WEB_CONFIG: ${{ vars.FIREBASE_WEB_CONFIG }}
           VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
           VITE_FIREBASE_DATABASE_URL: ${{ vars.VITE_FIREBASE_DATABASE_URL }}
-          PUBLISH: ${{ vars.PAGES_ENABLED }}
+          PAGES_ENABLED: ${{ vars.PAGES_ENABLED }}
+        run: node scripts/build-pages.mjs
+      - name: Check Pages availability
+        id: publication
+        if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED != 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$PUBLISH" = true ]; then
-            : "${VITE_FIREBASE_API_KEY:?}" "${VITE_FIREBASE_AUTH_DOMAIN:?}" "${VITE_FIREBASE_PROJECT_ID:?}" "${VITE_FIREBASE_APP_ID:?}" "${VITE_FIREBASE_DATABASE_URL:?}"
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
+          echo "publish=$enabled" >> "$GITHUB_OUTPUT"
+          if [ "$enabled" != true ]; then
+            echo "::notice::Enable Pages in Settings with Source set to GitHub Actions, then run this workflow again."
           fi
-          npm run build
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: vars.PAGES_ENABLED == 'true'
+        if: steps.publication.outputs.publish == 'true'
         with:
           path: dist
 
   deploy:
-    if: vars.PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     needs: build
     permissions:

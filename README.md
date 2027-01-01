@@ -54,9 +54,12 @@ Firebase のデータベース URL を設定していないときは、動作確
 
 `vite.config.ts` の相対パスと URL フラグメントで、リポジトリ名付きのパスにも対応します。
 
-1. GitHub のリポジトリ設定で Pages の Source に GitHub Actions を指定します。
-2. Actions のリポジトリ変数に `.env.example` と同名の5項目を設定します。ルールと作成者権限を確認後、リポジトリ変数 `PAGES_ENABLED` を `true` にします。
-3. `main` への push または GitHub Pages ワークフローの手動実行でテストとビルド後に公開します。設定前はデプロイしません。Firebase のルールはこのワークフローでは変更しません。
+1. GitHub の「Settings → Pages」で「Source」を「GitHub Actions」にします。設定後に「Actions → GitHub Pages → Run workflow」で main を選ぶと公開できます。公開するのはビルドで生成した dist のみです。
+2. Firebase 設定が空のときは、認証や共有機能のないデモ版が公開されます。共有を有効にする前に Firebase の認証、承認済みドメイン（このリポジトリでは `myaisr.github.io`）、データベースのルールを設定してください。
+3. 共有版に切り替えるには、Firebase の「プロジェクトの設定 → 全般 → マイアプリ → ウェブアプリ → SDK の設定と構成 → 構成」で `databaseURL` を含む公開用の `firebaseConfig` をコピーします。GitHub の「Settings → Secrets and variables → Actions → Variables → New repository variable」で、名前を `FIREBASE_WEB_CONFIG`、値をコピーした構成にします。サービスアカウントの JSON や秘密鍵は使用しません。
+4. 変数の保存だけでは配信されません。ワークフローを手動実行するか、main に push してください。構成の一部だけが指定された場合、ビルドを停止して直前のサイトを保持します。
+
+従来の5つの `VITE_FIREBASE_*` 変数にも対応します。`PAGES_ENABLED` を `true` にすると Firebase 設定のないビルドをエラーにし、`false` にすると以降のデプロイを停止します。既存サイトの非公開化や Firebase のルール変更は行いません。
 
 ## 検証
 
