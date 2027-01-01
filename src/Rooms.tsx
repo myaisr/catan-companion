@@ -366,6 +366,7 @@ export function Home({
   join: (id: string) => void
   resume?: () => void
 }) {
+  const [showGuide, setShowGuide] = useState(false)
   const [link, setLink] = useState('')
   return (
     <section className="panel max-w-md mx-auto grid gap-4">
@@ -408,18 +409,51 @@ export function Home({
           )}
         </>
       )}
+      <button className="secondary" onClick={() => setShowGuide(true)}>
+        <BookOpen size={18} />
+        ルール早見表
+      </button>
+      {showGuide && (
+        <Modal title="ルール早見表" close={() => setShowGuide(false)}>
+          <Guide />
+        </Modal>
+      )}
     </section>
   )
 }
 
-export function Guide({ room }: { room: Room }) {
-  const pirates = room.edition === 'pirates'
+export function Guide({ room }: { room?: Room }) {
+  const [edition, setEdition] = useState<Room['edition']>('standard')
+  const [expanded, setExpanded] = useState(false)
+  const pirates = (room?.edition ?? edition) === 'pirates'
+  const target = room?.target ?? (pirates ? 17 : 10)
   return (
-    <section className="panel guide">
-      <h2>
-        <BookOpen />
-        {editions[room.edition]}
-      </h2>
+    <section className={room ? 'panel guide' : 'guide'}>
+      {room ? (
+        <h2>
+          <BookOpen />
+          {editions[room.edition]}
+        </h2>
+      ) : (
+        <>
+          <div className="options" role="group" aria-label="ゲームの種類">
+            {(Object.keys(editions) as Room['edition'][]).map((key) => (
+              <button key={key} aria-pressed={edition === key} onClick={() => setEdition(key)}>
+                {editions[key]}
+              </button>
+            ))}
+          </div>
+          <div className="options" role="group" aria-label="人数">
+            <button aria-pressed={!expanded} onClick={() => setExpanded(false)}>
+              3〜4人
+            </button>
+            <button aria-pressed={expanded} onClick={() => setExpanded(true)}>
+              5〜6人
+            </button>
+          </div>
+          {pirates && <p className="hint">最終シナリオのルールです。</p>}
+        </>
+      )}
       <p className="hint my-3">
         英語版の公式ルール（2025年）を参照しています。お手元の版と異なる場合は、付属の説明書を優先してください。
       </p>
@@ -430,7 +464,7 @@ export function Guide({ room }: { room: Room }) {
           ? '最後に船を移動し、探検やミッションを進めます。'
           : '発展カードは原則、買った次の手番以降に1手番1枚まで使えます。勝利点カードは例外です。'}
       </p>
-      {seats(room).length > 4 && (
+      {(room ? seats(room).length > 4 : expanded) && (
         <p className="notice mt-2">
           5〜6人のペア手番制では、手番の人の左へ3人目が続けて行動します。追加の産出と他プレイヤーとの交易はありません。
           {pirates && '船の移動は可能です。'}ペアの両方が終わったら、手番を左に移します。
@@ -502,7 +536,7 @@ export function Guide({ room }: { room: Room }) {
       )}
       <h3>公開勝利ポイント</h3>
       <p>
-        開拓地は1点、{pirates ? '開拓港' : '都市'}は2点。自分の手番に{room.target}点以上で勝利です。
+        開拓地は1点、{pirates ? '開拓港' : '都市'}は2点。自分の手番に{target}点以上で勝利です。
         {!pirates && '非公開の勝利点カードはアプリの表示には含みません。'}
       </p>
     </section>

@@ -34,6 +34,7 @@ const licenses = await Promise.all(
   }),
 )
 const html = source
+  .replace(/<link rel="(?:apple-touch-icon|manifest)"[^>]*>/g, '')
   .replace('./mark.svg', logo)
   .replace(/<script type="module"[^>]*><\/script>/, '')
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
