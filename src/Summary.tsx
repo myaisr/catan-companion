@@ -1,9 +1,11 @@
+import { Robber, type MoveRobber } from './Robber'
 import { Dices, PackageOpen, Trophy, ChevronRight, X, Hand, Info } from 'lucide-react'
 import { colors, goods, columns, seats, vp, payout, rolls, type Room, type Color } from './game'
 import { House, ResourceIcon } from './Tokens'
 
 interface SummaryProps {
   room: Room
+  moveRobber?: MoveRobber
   allowRoll: boolean
   select: (n: number) => void
   edit: (color: Color) => void
@@ -130,7 +132,7 @@ function Distribution({ room, select, allowRoll }: Pick<SummaryProps, 'room' | '
   )
 }
 
-export function Summary({ room, select, edit, allowRoll }: SummaryProps) {
+export function Summary({ room, select, edit, allowRoll, moveRobber }: SummaryProps) {
   const players = seats(room)
   return (
     <div className="dashboard" data-many={players.length > 4}>
@@ -151,6 +153,7 @@ export function Summary({ room, select, edit, allowRoll }: SummaryProps) {
             )}
           </span>
         </div>
+        {room.edition === 'standard' && room.robber && <Robber room={room} move={moveRobber} />}
         <table className="production" data-viewer={!allowRoll}>
           <thead>
             <tr>

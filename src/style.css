@@ -558,8 +558,7 @@ body:has(dialog[open]) {
 .seats button,
 .palette button,
 .tile,
-.picker button,
-.blocker {
+.picker button {
   background: #fff;
   border: 1px solid #dadfd7;
   color: var(--green);
@@ -573,8 +572,7 @@ body:has(dialog[open]) {
 .picker button:hover {
   background: #f4f8f4;
 }
-.secondary.compact,
-.blocker {
+.secondary.compact {
   font-size: 13px;
   min-height: 36px;
   padding: 7px 9px;
@@ -713,14 +711,10 @@ input[type='checkbox'] {
   height: 25px;
   font-size: 14px;
 }
-.tile[aria-pressed='true'],
-.blocker[aria-pressed='true'] {
+.tile[aria-pressed='true'] {
   background: #fdeee9;
   color: #a02e25;
   border-color: #db948c;
-}
-.blocker {
-  border-radius: 8px;
 }
 .land {
   padding: 6px;
@@ -1299,4 +1293,62 @@ input[type='checkbox'] {
 .pirate-guide[data-expanded='false'] #guide-start tr > :nth-child(2) {
   background: #eef6f1;
   font-weight: 700;
+}
+
+.robber {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: #f6f4eb;
+  color: var(--ink);
+}
+.robber-site {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.robber-site:has(:checked) {
+  background: #eef6f1;
+}
+
+.robber-visit {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  padding: 12px;
+  background: white;
+  border: 1px solid #dadfd7;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.robber-visit[aria-current='true'] {
+  border-color: #a9c8b8;
+  background: #f1f7f3;
+}
+.robber-visit:disabled {
+  opacity: 1;
+}
+.robber-visit:not(:disabled):hover {
+  border-color: var(--green);
+}
+.robber-visit b {
+  font-size: 15px;
+}
+.robber-now,
+.robber-new {
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--green);
+  background: #dceee4;
+}
+.robber-new {
+  color: #855314;
+  background: #fff0ce;
 }

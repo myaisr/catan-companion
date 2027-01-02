@@ -1,3 +1,4 @@
+import { movePatch } from './robberState'
 import { useState, useEffect, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -59,6 +60,7 @@ function App() {
   const members = room ? seats(room) : []
   const mine = members.find((s) => uid && s.player.owner === uid)?.color
   const color = members.find((s) => s.color === selected)?.color ?? mine ?? members[0]?.color
+  const canPlay = host || !!mine
   const active = !!room && page !== 'ホーム'
   function close() {
     setDialog('')
@@ -164,7 +166,8 @@ function App() {
       setBusy(false)
     }
   }
-  const change: Change = (path, value) => {
+  const change: Change = (path, value) => applyChanges({ [path]: value })
+  function applyChanges(patch: Record<string, unknown>) {
     if (!room) return
     if (cloud) {
       if (!online) {
@@ -172,16 +175,18 @@ function App() {
         return
       }
       cloud
-        .then((api) => api.edit(id, path, value))
+        .then((api) => api.edit(id, patch))
         .catch(() => setError('変更を保存できませんでした。編集権限と接続を確認してください。'))
     } else {
       const copy = structuredClone(room)
-      const keys = path.split('/')
-      const key = keys.pop()!
-      let obj: Record<string, unknown> = copy as unknown as Record<string, unknown>
-      for (const part of keys) obj = (obj[part] ??= {}) as Record<string, unknown>
-      if (value === null) delete obj[key]
-      else obj[key] = value
+      for (const [path, value] of Object.entries(patch)) {
+        const keys = path.split('/')
+        const key = keys.pop()!
+        let obj: Record<string, unknown> = copy as unknown as Record<string, unknown>
+        for (const part of keys) obj = (obj[part] ??= {}) as Record<string, unknown>
+        if (value === null) delete obj[key]
+        else obj[key] = value
+      }
       setRoom(copy)
     }
   }
@@ -299,7 +304,15 @@ function App() {
               />
             )
           ) : page === 'サマリー' ? (
-            <Summary room={room} allowRoll={host || !!mine} select={select} edit={show} />
+            <Summary
+              moveRobber={
+                canPlay ? (destination) => applyChanges(movePatch(room, destination)) : undefined
+              }
+              room={room}
+              allowRoll={canPlay}
+              select={select}
+              edit={show}
+            />
           ) : page === '建物・得点' && color ? (
             <Buildings
               key={color}
@@ -329,7 +342,7 @@ function App() {
           demo={demo}
           close={close}
           setup={() => setDialog('setup')}
-          loadExample={(edition)=>create(sample(edition))}
+          loadExample={(edition) => create(sample(edition))}
           finish={finish}
           claim={() => setDialog('claim')}
           canClaim={!mine}

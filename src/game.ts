@@ -41,6 +41,7 @@ export interface Tile {
   blocked: boolean
 }
 export interface Building {
+  id?: string
   kind: keyof typeof structures
   tiles?: Record<string, Tile>
 }
@@ -51,11 +52,20 @@ export interface Player {
   progress?: Partial<Record<Mission, number>>
   missionPoints?: number
 }
+export type RobberVisit =
+  | { number: 0; resource: 'none' }
+  | {
+      number: number
+      resource: Resource
+      sites: Record<string, { id: string; selected: boolean }>
+    }
+
 export interface Room extends Partial<Record<Mission, Color>> {
   edition: keyof typeof editions
   players: Partial<Record<Color, Player>>
   target: number
   robber: boolean
+  robberHistory?: RobberVisit[]
   roll: number
   road?: Color
   army?: Color
