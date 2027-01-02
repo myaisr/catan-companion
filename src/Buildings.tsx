@@ -48,14 +48,16 @@ function BuildingForm({
   save: (v: Building | null) => void
 }) {
   const [kind, setKind] = useState(building?.kind ?? 'settlement')
-  const [tiles, setTiles] = useState<Partial<Tile>[]>(Object.values(building?.tiles ?? {}))
+  const [tiles, setTiles] = useState<(Partial<Tile> & { source?: string })[]>(
+    Object.entries(building?.tiles ?? {}).map(([source, t]) => ({ ...t, source })),
+  )
   const [active, setActive] = useState(tiles.length ? -1 : 0)
   const [deleting, setDeleting] = useState(false)
   const types: Building['kind'][] = ['settlement', room.edition === 'standard' ? 'city' : 'harbor']
   const valid = tiles.every((t) => t.number && t.resource)
   function update(fields: Partial<Tile>) {
     const updated = tiles.slice()
-    updated[active] = { blocked: false, ...tiles[active], ...fields }
+    updated[active] = { ...tiles[active], ...fields, blocked: false }
     setTiles(updated)
     if (
       updated[active].number &&
@@ -118,17 +120,6 @@ function BuildingForm({
               )}
               <Pencil size={13} />
             </button>
-            {room.robber && (
-              <button
-                className="blocker"
-                aria-pressed={t.blocked}
-                onClick={() =>
-                  setTiles(tiles.map((tile, j) => (i === j ? { ...tile, blocked: !t.blocked } : tile)))
-                }
-              >
-                盗賊
-              </button>
-            )}
             <button
               className="icon"
               aria-label="土地を削除"
@@ -200,7 +191,25 @@ function BuildingForm({
           className="primary grow"
           disabled={!valid}
           onClick={() =>
-            save({ kind, tiles: Object.fromEntries(tiles.map((t, i) => ['t' + i, t as Tile])) })
+            save({
+              kind,
+              ...(building?.id ? { id: building.id } : {}),
+              tiles: Object.fromEntries(
+                tiles.map((t, i) => [
+                  't' + i,
+                  {
+                    number: t.number!,
+                    resource: t.resource!,
+                    blocked: !!(
+                      t.source &&
+                      building?.tiles?.[t.source]?.blocked &&
+                      building.tiles[t.source].number === t.number &&
+                      building.tiles[t.source].resource === t.resource
+                    ),
+                  },
+                ]),
+              ),
+            })
           }
         >
           <Check size={18} />
@@ -263,9 +272,7 @@ export function Buildings({
             )}
           </div>
           {canEdit && room.robber && (
-            <p className="hint mb-3">
-              土地をタップすると盗賊による産出停止を切り替えます。同じ土地に接する建物すべてに設定してください。
-            </p>
+            <p className="hint mb-3">盗賊の位置はサマリーの「位置を変更」から動かせます。</p>
           )}
           {!canEdit && <p className="hint">この席の編集は本人と作成者のみ可能です。</p>}
           {!all.length && <p className="empty">まだ建物がありません。</p>}
@@ -276,7 +283,10 @@ export function Buildings({
               <article className="building" key={key}>
                 <div className="flex items-center gap-2 flex-wrap">
                   <Icon size={19} color={colors[color][1]} />
-                  <b>{structures[b.kind].name}</b>
+                  <b>
+                    {structures[b.kind].name}
+                    {room.robber && ' ' + (Number(key.slice(1)) + 1)}
+                  </b>
                   <small>{structures[b.kind].points} VP</small>
                   {canEdit && (
                     <div className="ml-auto flex gap-2">
@@ -300,15 +310,7 @@ export function Buildings({
                 </div>
                 <div className="flex flex-wrap gap-2 mt-3">
                   {tiles.map(([id, t]) => (
-                    <button
-                      key={id}
-                      className="tile"
-                      aria-pressed={room.robber && t.blocked}
-                      disabled={!canEdit || !room.robber}
-                      onClick={() =>
-                        change(path + 'buildings/' + key + '/tiles/' + id + '/blocked', !t.blocked)
-                      }
-                    >
+                    <button key={id} className="tile" aria-pressed={room.robber && t.blocked} disabled>
                       <Roll n={t.number} />
                       <ResourceIcon item={t.resource} />
                       {t.resource === 'gold' ? '金鉱' : goods[t.resource]}
@@ -473,6 +475,9 @@ export function Buildings({
             close={close}
             building={buildings[modal]}
             save={(value) => {
+              if (modal === 'new' && value && room.edition === 'standard') {
+                value.id = crypto.randomUUID()
+              }
               change(path + 'buildings/' + (modal === 'new' ? nextKey : modal), value)
               close()
             }}

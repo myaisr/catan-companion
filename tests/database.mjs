@@ -73,6 +73,74 @@ test('建物・土地の入力制限', async () => {
   await assertSucceeds(change(guest, { [base]: null }))
   await assertFails(guest.ref(key).remove())
 })
+test('着席した参加者は他の席でも盗賊の停止だけを変更できる', async () => {
+  const a = 'players/red/buildings/b0'
+  const b = 'players/blue/buildings/b0'
+  const tile = { number: 8, resource: 'wood', blocked: true }
+  await assertSucceeds(
+    change(host, {
+      robber: true,
+      [a]: { kind: 'city', tiles: { t0: tile } },
+      [b]: { kind: 'settlement', tiles: { t0: { ...tile, blocked: false } } },
+    }),
+  )
+  const move = { [a + '/tiles/t0/blocked']: false, [b + '/tiles/t0/blocked']: true }
+  await assertFails(change(visitor, move))
+  await assertSucceeds(change(guest, move))
+  await assertSucceeds(change(guest, { [b + '/tiles/t0/blocked']: false }))
+  for (const patch of [
+    { [b + '/kind']: 'city' },
+    { [b + '/tiles/t0/number']: 6 },
+    { [b + '/tiles/t0/resource']: 'grain' },
+    { [b + '/tiles/t0/blocked']: null },
+    { [b + '/tiles/t0/blocked']: 1 },
+    { [b + '/tiles/t1/blocked']: true },
+    { robber: false },
+  ])
+    await assertFails(change(guest, { ...move, ...patch }))
+  await assertFails(change(guest, { [b]: null }))
+  await assertSucceeds(change(host, move))
+  await assertSucceeds(change(host, { robber: false }))
+  await assertFails(change(guest, { [b + '/tiles/t0/blocked']: false }))
+})
+test('履歴を停止と一括更新でき、閲覧者・不正な値・上限超過を拒否する', async () => {
+  const id = crypto.randomUUID()
+  const entry = {
+    number: 8,
+    resource: 'wood',
+    sites: { red_b0: { id, selected: true }, blue_b0: { id: 'legacy', selected: false } },
+  }
+  const clear = { number: 0, resource: 'none' }
+  const history = { robberHistory: [entry, clear] }
+  const move = {
+    ...history,
+    'players/blue/buildings/b0/tiles/t0/blocked': false,
+    'players/red/buildings/b0/tiles/t0/blocked': true,
+  }
+  await assertFails(change(guest, history))
+  await assertSucceeds(change(host, { robber: true }))
+  await assertSucceeds(change(guest, { 'players/red/buildings/b0/id': id }))
+  await assertFails(change(guest, { 'players/blue/buildings/b0/id': id }))
+  await assertFails(change(visitor, history))
+  await assertSucceeds(change(guest, move))
+  await assertSucceeds(change(host, { robberHistory: [clear, entry] }))
+  for (const invalid of [
+    null,
+    'history',
+    Array(33).fill(clear),
+    [{ ...entry, number: 7 }],
+    [{ ...entry, resource: 'gold' }],
+    [{ ...entry, name: 'guest' }],
+    [{ ...entry, sites: { red_b12: { id, selected: true } } }],
+    [{ ...entry, sites: { red_b0: { id, selected: 'yes' } } }],
+    [{ ...entry, sites: { red_b0: { id: 'other', selected: true } } }],
+    [{ ...entry, sites: { red_b0: { id, selected: true, extra: 1 } } }],
+    [{ ...entry, sites: null }],
+    [{ ...clear, number: 6 }],
+  ])
+    await assertFails(change(guest, { robberHistory: invalid }))
+  await assertFails(change(guest, { ...history, 'players/blue/buildings/b0/kind': 'city' }))
+})
 test('期限後はアクセス不可、作成者は削除可能', async () => {
   await env.withSecurityRulesDisabled((c) =>
     c
@@ -100,6 +168,9 @@ test('金鉱・進捗・ミッションボーナスの版別制限', async () =>
     await assertFails(change(guest, { fish: 'blue' }))
     await assertFails(change(guest, { 'players/red/progress/spices': 7 }))
     if (edition === 'pirates') {
+      await assertSucceeds(change(host, { robber: true, 'players/blue/buildings/b0': gold }))
+      await assertFails(change(guest, { 'players/blue/buildings/b0/tiles/t0/blocked': true }))
+      await assertFails(change(guest, { robberHistory: [{ number: 0, resource: 'none' }] }))
       await assertFails(change(guest, { army: 'red' }))
       await assertSucceeds(change(host, { spices: 'blue' }))
       await assertFails(change(guest, { spices: null }))

@@ -59,6 +59,7 @@
                       ".validate": "(newData.isString() && newData.val().matches(/^(wood|brick|wool|grain|ore)$/)) || (newData.val() == 'gold' && newData.parent().parent().parent().parent().parent().parent().parent().child('edition').val() == 'pirates')"
                     },
                     "blocked": {
+                      ".write": "auth != null && data.isBoolean() && newData.isBoolean() && root.child('rooms').child($id).child('edition').val() == 'standard' && root.child('rooms').child($id).child('robber').val() == true && (root.child('rooms').child($id).child('players/red/owner').val() == auth.uid || root.child('rooms').child($id).child('players/blue/owner').val() == auth.uid || root.child('rooms').child($id).child('players/orange/owner').val() == auth.uid || root.child('rooms').child($id).child('players/green/owner').val() == auth.uid || root.child('rooms').child($id).child('players/white/owner').val() == auth.uid || root.child('rooms').child($id).child('players/brown/owner').val() == auth.uid)",
                       ".validate": "newData.isBoolean()"
                     },
                     "number": {
@@ -71,6 +72,9 @@
                 },
                 "$extra": {
                   ".validate": false
+                },
+                "id": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9-]{36}$/) && (!data.exists() || data.val() == newData.val())"
                 }
               }
             },
@@ -91,6 +95,37 @@
         "$badge": {
           ".write": "auth != null && ($badge == 'road' || $badge == 'army' || $badge == 'fish' || $badge == 'lairs' || $badge == 'spices') && data.parent().child('players').child(newData.exists() ? newData.val() : data.val()).child('owner').val() == auth.uid",
           ".validate": "(newData.parent().child('edition').val() == 'standard' ? ($badge == 'road' || $badge == 'army') : ($badge == 'fish' || $badge == 'lairs' || $badge == 'spices')) && newData.isString() && newData.val().matches(/^(red|blue|orange|white|green|brown)$/) && newData.parent().child('players').child(newData.val()).exists()"
+        },
+        "robberHistory": {
+          ".write": "auth != null && data.parent().child('edition').val() == 'standard' && data.parent().child('robber').val() == true && newData.exists() && (data.parent().child('players/red/owner').val() == auth.uid || data.parent().child('players/blue/owner').val() == auth.uid || data.parent().child('players/orange/owner').val() == auth.uid || data.parent().child('players/green/owner').val() == auth.uid || data.parent().child('players/white/owner').val() == auth.uid || data.parent().child('players/brown/owner').val() == auth.uid)",
+          ".validate": "newData.hasChildren(['0']) && newData.parent().child('edition').val() == 'standard'",
+          "$index": {
+            ".validate": "$index.matches(/^([0-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['number','resource']) && (newData.child('resource').val() == 'none' ? (newData.child('number').val() == 0 && !newData.child('sites').exists()) : (newData.hasChild('sites') && newData.child('number').val() >= 2))",
+            "number": {
+              ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 12 && newData.val() != 7"
+            },
+            "resource": {
+              ".validate": "newData.isString() && newData.val().matches(/^(wood|brick|wool|grain|ore|none)$/)"
+            },
+            "sites": {
+              ".validate": "newData.hasChildren()",
+              "$site": {
+                ".validate": "$site.matches(/^(red|blue|orange|white|green|brown)_b([0-9]|1[01])$/) && newData.hasChildren(['id','selected'])",
+                "id": {
+                  ".validate": "newData.val() == 'legacy' || (newData.isString() && newData.val().matches(/^[a-f0-9-]{36}$/))"
+                },
+                "selected": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     }

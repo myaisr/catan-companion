@@ -96,8 +96,8 @@ export async function watch(
   }
 }
 
-export function edit(id: string, path: string, value: unknown) {
-  return update(table(id), { [path]: value, updated: serverTimestamp() })
+export function edit(id: string, patch: Record<string, unknown>) {
+  return update(table(id), { ...patch, updated: serverTimestamp() })
 }
 export function claim(id: string, color: Color, name: string, uid: string) {
   return update(table(id), {
